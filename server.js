@@ -86,6 +86,136 @@ app.get(
     }
 );
 
+// API Route for Updating Users
+
+app.put(
+    "/user/update/:id",
+    async (req, res) => {
+        try {
+
+            const { id } = req.params;
+            const { username, email, password } = req.body;
+            const user = await User.findByIdAndUpdate(
+                id,
+                {
+                    username,
+                    email,
+                    password
+                },
+                {
+                    new: true
+                }
+            );
+
+            if (!user) {
+                return res.status(404).send({
+                    status: false,
+                    message: "User Not Found!"
+                });
+            }
+
+            // Success Response
+            return res.status(200).send({
+                status: true,
+                message: "User Updated Successfully!",
+                user: user
+            });
+
+        } catch (error) {
+
+            console.log(error);
+
+            return res.status(500).send({
+                status: false,
+                message: "Internal Server Error",
+                error: error.message
+            });
+
+        }
+    }
+);
+
+
+// Get Single User By ID:
+
+app.get(
+    "/user/:id",
+    async (req, res) => {
+        try {
+            // const { username, email, password } = req.body;
+            const { id } = req.params;
+
+            const user = await User.findById(id);
+
+            //404:
+
+            if (!user) {
+                return res.status(404).send({
+                    status: false,
+                    message: "User Not Found!"
+                });
+            }
+
+            //200:
+            return res.status(200).send({
+                status: true,
+                message: "User Found !",
+                user: user
+            });
+        }
+
+        catch (error) {
+            console.log(error);
+            //500:
+            return res.status(500).send({
+                status: false,
+                message: "Internal Server Error"
+            });
+        }
+    }
+);
+
+// API Route for Deleting User
+
+// API Route for Deleting User
+
+app.delete(
+    "/user/delete/:id",
+    async (req, res) => {
+        try {
+
+
+            const { id } = req.params;
+            const user = await User.findByIdAndDelete(id);
+
+            // Check if user exists
+            if (!user) {
+                return res.status(404).send({
+                    status: false,
+                    message: "User Not Found!"
+                });
+            }
+
+            // Success Response
+            return res.status(200).send({
+                status: true,
+                message: "User Deleted Successfully!",
+                user: user
+            });
+
+        } catch (error) {
+
+            console.log(error);
+
+            return res.status(500).send({
+                status: false,
+                message: "Internal Server Error",
+                error: error.message
+            });
+
+        }
+    }
+);
 
 const port = process.env.PORT || 5000;
 
